@@ -3,9 +3,12 @@ import React, { useState } from "react";
 const OvertimeCalculator = () => {
   const [startTime, setStartTime] = useState("");
   const [endTime, setEndTime] = useState("");
-  const [generalHours, setGeneralHours] = useState(0);
-  const [overtimeHours, setOvertimeHours] = useState(0);
-  const [lunchHours] = useState(1);
+
+  const [generalTime, setGeneralTime] = useState("0");
+  const [overtime, setOvertime] = useState("0:00");
+
+  const lunchHours = 1;
+  const dutyHours = 8;
 
   const calculateHours = () => {
     if (!startTime || !endTime) return;
@@ -13,20 +16,37 @@ const OvertimeCalculator = () => {
     const start = new Date(`1970-01-01T${startTime}:00`);
     const end = new Date(`1970-01-01T${endTime}:00`);
 
-    let diff = (end - start) / (1000 * 60 * 60);
-    if (diff < 0) diff += 24;
+    let diffMinutes = (end - start) / (1000 * 60);
 
-    const workHours = diff - lunchHours;
+    if (diffMinutes < 0) {
+      diffMinutes += 24 * 60;
+    }
 
-    const normal = 8;
+    // minus lunch
+    diffMinutes = diffMinutes - lunchHours * 60;
 
-    setGeneralHours(workHours > normal ? normal : workHours);
-    setOvertimeHours(workHours > normal ? workHours - normal : 0);
+    if (diffMinutes < 0) diffMinutes = 0;
+
+    const dutyMinutes = dutyHours * 60;
+
+    let overtimeMinutes = 0;
+
+    if (diffMinutes > dutyMinutes) {
+      overtimeMinutes = diffMinutes - dutyMinutes;
+      setGeneralTime("8");
+    } else {
+      setGeneralTime((diffMinutes / 60).toFixed(2));
+    }
+
+    const otHours = Math.floor(overtimeMinutes / 60);
+    const otMinutes = overtimeMinutes % 60;
+
+    setOvertime(`${otHours}:${otMinutes.toString().padStart(2, "0")}`);
   };
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-black text-white">
-      <div className="w-full max-w-md bg-gray-900 p-6 rounded-2xl shadow-2xl">
+      <div className="w-full max-w-md bg-gray-900 p-6 rounded-2xl shadow-xl">
 
         <h2 className="text-2xl font-bold text-center mb-6 text-blue-400">
           Overtime Calculator
@@ -35,7 +55,7 @@ const OvertimeCalculator = () => {
         <div className="space-y-4">
 
           <div>
-            <label className="block mb-1">Start Time</label>
+            <label>Start Time</label>
             <input
               type="time"
               value={startTime}
@@ -45,7 +65,7 @@ const OvertimeCalculator = () => {
           </div>
 
           <div>
-            <label className="block mb-1">End Time</label>
+            <label>End Time</label>
             <input
               type="time"
               value={endTime}
@@ -56,31 +76,32 @@ const OvertimeCalculator = () => {
 
           <button
             onClick={calculateHours}
-            className="w-full py-2 bg-blue-600 rounded hover:bg-blue-700 transition"
+            className="w-full py-2 bg-blue-600 rounded hover:bg-blue-700"
           >
             Calculate
           </button>
+
         </div>
 
-        <div className="mt-6 bg-gray-800 p-4 rounded-lg text-center space-y-2">
+        <div className="mt-6 bg-gray-800 p-4 rounded text-center space-y-2">
 
-          <p className="text-lg">
+          <p>
             <span className="text-green-400 font-semibold">
-              {generalHours.toFixed(2)} hrs
+              {generalTime} hrs
             </span>{" "}
             General Time
           </p>
 
-          <p className="text-lg">
+          <p>
             <span className="text-yellow-400 font-semibold">
-              {lunchHours.toFixed(2)} hrs
+              1.00 hrs
             </span>{" "}
             Lunch Time
           </p>
 
-          <p className="text-lg">
+          <p>
             <span className="text-red-400 font-semibold">
-              {overtimeHours.toFixed(2)} hrs
+              {overtime}
             </span>{" "}
             Overtime
           </p>
